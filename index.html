@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EarnPro User App</title>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Styles */
+        :root { --primary: #6366f1; --secondary: #4338ca; --bg: #f8fafc; --text-dark: #1e293b; --coin: #f59e0b; --success: #10b981; --danger: #ef4444; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text-dark); height: 100vh; overflow: hidden; }
+
+        /* Main Container */
+        #app-container { display: block; height: 100%; overflow-y: auto; padding-bottom: 90px; }
+
+        /* Header */
+        header { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 20px 20px 80px 20px; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .header-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid white; }
+
+        /* Balance Card */
+        .balance-card { background: white; width: 90%; margin: -60px auto 20px auto; border-radius: 20px; padding: 25px; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.15); text-align: center; }
+        .balance-amount { font-size: 32px; font-weight: 700; margin: 5px 0 20px 0; color: var(--text-dark); }
+        
+        .action-row { display: flex; justify-content: space-around; }
+        .action-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+        .icon-box { width: 45px; height: 45px; background: #eff6ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 18px; }
+
+        /* Sections */
+        .page-content { display: none; padding: 0 20px; animation: fadeIn 0.3s ease; }
+        .page-content.active { display: block; }
+        .card { background: white; border-radius: 16px; padding: 15px; margin-bottom: 15px; border: 1px solid #f1f5f9; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .btn-block { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; }
+        .form-input { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 3000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background: white; padding: 25px; border-radius: 15px; width: 100%; max-width: 320px; text-align: center; }
+        .close-modal { float: right; cursor: pointer; font-size: 20px; }
+
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 12px 0; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 1000; }
+        .nav-link { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #94a3b8; font-size: 11px; cursor: pointer; width: 16%; }
+        .nav-link.active { color: var(--primary); font-weight: 600; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- HEADER -->
+        <header>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="header-avatar" id="header-avatar-img">
+                <div>
+                    <h3 style="font-size: 16px;">Hi, <span id="header-name">Guest</span></h3>
+                    <p style="font-size: 12px; opacity: 0.9;">ID: <span id="header-id">Loading...</span></p>
+                </div>
+            </div>
+            <i class="fas fa-sync" onclick="location.reload()" style="cursor: pointer;"></i>
+        </header>
+
+        <!-- 1. HOME TAB -->
+        <div id="home" class="page-content active">
+            <div class="balance-card">
+                <p style="color: #64748b; font-size: 14px;">Total Balance</p>
+                <h1 class="balance-amount"><i class="fas fa-coins" style="color: var(--coin);"></i> <span class="global-balance">0</span></h1>
+                <div class="action-row">
+                    <div class="action-btn" onclick="openPage('wallet')">
+                        <div class="icon-box" style="background: #ecfdf5; color: var(--success);"><i class="fas fa-shopping-cart"></i></div><span style="font-size: 12px;">Buy</span>
+                    </div>
+                    <div class="action-btn" onclick="openPage('invest')">
+                        <div class="icon-box" style="background: #fffbeb; color: var(--coin);"><i class="fas fa-rocket"></i></div><span style="font-size: 12px;">Boost</span>
+                    </div>
+                    <div class="action-btn" onclick="openPage('video')">
+                        <div class="icon-box"><i class="fas fa-play"></i></div><span style="font-size: 12px;">Ads</span>
+                    </div>
+                    <div class="action-btn" onclick="openPage('profile')">
+                        <div class="icon-box"><i class="fas fa-user"></i></div><span style="font-size: 12px;">Profile</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="display: flex; align-items: center; gap: 15px;">
+                <div style="width: 40px; height: 40px; background: #e0e7ff; color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i class="fas fa-gift"></i></div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600;">Daily Bonus</div>
+                    <div style="font-size: 12px; color: var(--success);">+10 Coins</div>
+                </div>
+                <button class="btn-block" style="width: auto; padding: 8px 15px; margin: 0;" onclick="claimDaily()">Claim</button>
+            </div>
+        </div>
+
+        <!-- 2. WALLET TAB (Connected to Admin) -->
+        <div id="wallet" class="page-content">
+            <div class="card" style="text-align: center; background: #1e293b; color: white;">
+                <p>Available Balance</p>
+                <h1 style="font-size: 35px;"><i class="fas fa-coins" style="color: var(--coin);"></i> <span class="global-balance">0</span></h1>
+            </div>
+
+            <!-- Deposit Section -->
+            <div class="card">
+                <h3>Buy Coins</h3>
+                <!-- Admin Payment Info Shows Here -->
+                <div style="background: #f8fafc; padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px dashed #cbd5e1;">
+                    <p style="font-size: 12px; color: #64748b;">Send payment to (<span id="pay-method-display">...</span>):</p>
+                    <h2 id="pay-number-display" style="color: var(--primary); margin: 5px 0; user-select: all;">Loading...</h2>
+                </div>
+                
+                <input type="number" id="dep-amount" class="form-input" placeholder="Amount (e.g. 500)">
+                <input type="text" id="dep-trx" class="form-input" placeholder="TrxID / Last digits">
+                <button class="btn-block" onclick="submitDeposit()">Submit Request</button>
+            </div>
+        </div>
+
+        <!-- 3. INVEST TAB (Live Sync) -->
+        <div id="invest" class="page-content">
+            <div class="section-title">Investment Plans</div>
+            <div class="card" style="text-align: center; border: 1px solid #e2e8f0;">
+                <h3 style="color: var(--secondary);">Monthly Growth</h3>
+                <h1 style="color: var(--success); margin: 10px 0;">15 Coins / Daily</h1>
+                <p style="font-size: 13px; color: #64748b; margin-bottom: 15px;">Invest 1000 Coins. Principal Locked.</p>
+                
+                <div id="invest-buy-btn">
+                    <button class="btn-block" onclick="buyPlan()">Invest 1000 Coins</button>
+                </div>
+                <div id="invest-active-ui" style="display: none; background: #f0fdf4; padding: 10px; border-radius: 10px;">
+                    <p style="color: var(--success); font-weight: bold; margin-bottom: 10px;"><i class="fas fa-check-circle"></i> Plan Active</p>
+                    <button class="btn-block" style="background: var(--text-dark);" onclick="claimProfit()">Claim 15 Coins</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. PROFILE TAB -->
+        <div id="profile" class="page-content">
+            <div class="card" style="text-align: center; padding: 30px;">
+                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" id="profile-pic-main" style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 10px;">
+                <button onclick="document.getElementById('edit-modal').style.display='flex'" style="font-size: 12px; padding: 5px 10px; background: #e2e8f0; border: none; border-radius: 15px; cursor: pointer; margin-bottom: 10px;">Edit Profile</button>
+                <h3 id="profile-name">Guest</h3>
+                <p style="font-weight: 600; color: var(--primary);">ID: <span id="profile-id">...</span></p>
+            </div>
+        </div>
+
+        <!-- 5. VIDEO TAB -->
+        <div id="video" class="page-content">
+             <div class="card" style="text-align:center;"><h3>Ads Coming Soon</h3></div>
+        </div>
+
+        <!-- EDIT MODAL -->
+        <div id="edit-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="document.getElementById('edit-modal').style.display='none'">&times;</span>
+                <h3>Edit Profile</h3><br>
+                <input type="text" id="edit-name-inp" class="form-input" placeholder="Enter Name">
+                <button class="btn-block" onclick="saveProfile()">Save</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <div class="nav-link active" id="nav-home" onclick="openPage('home')"><i class="fas fa-home"></i> <span>Home</span></div>
+            <div class="nav-link" id="nav-invest" onclick="openPage('invest')"><i class="fas fa-rocket"></i> <span>Boost</span></div>
+            <div class="nav-link" id="nav-video" onclick="openPage('video')"><i class="fas fa-play-circle"></i> <span>Video</span></div>
+            <div class="nav-link" id="nav-wallet" onclick="openPage('wallet')"><i class="fas fa-wallet"></i> <span>Wallet</span></div>
+            <div class="nav-link" id="nav-profile" onclick="openPage('profile')"><i class="fas fa-user"></i> <span>Profile</span></div>
+        </nav>
+    </div>
+
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        // --- 🔥 FIREBASE CONFIGURATION (CONNECTED) ---
+        const firebaseConfig = {
+          apiKey: "AIzaSyD3iV8idmwYDG6FK9D6AqpsCJAwyjoNWu8",
+          authDomain: "smart-reach-7368e.firebaseapp.com",
+          databaseURL: "https://smart-reach-7368e-default-rtdb.firebaseio.com",
+          projectId: "smart-reach-7368e",
+          storageBucket: "smart-reach-7368e.firebasestorage.app",
+          messagingSenderId: "763960287002",
+          appId: "1:763960287002:web:8bedd801ef0a4543b8d6a3",
+          measurementId: "G-L3400P98YW"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        // --- LOCAL ID MANAGEMENT ---
+        let myID = localStorage.getItem('earnPro_realtime_id');
+        let userData = {};
+
+        // Generate ID if new
+        if(!myID) {
+            myID = 'ID-' + Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem('earnPro_realtime_id', myID);
+            
+            // Create User in Firebase
+            db.ref('users/' + myID).set({
+                id: myID,
+                balance: 0,
+                name: "Guest",
+                planActive: false,
+                lastClaim: ''
+            });
+        }
+        
+        // --- REALTIME SYNC ---
+        db.ref('users/' + myID).on('value', (snapshot) => {
+            const val = snapshot.val();
+            if(val) {
+                userData = val;
+                updateUI();
+            } else {
+                // If deleted, recreate
+                db.ref('users/' + myID).set({ id: myID, balance: 0, name: "Guest" });
+            }
+        });
+
+        // --- LISTEN FOR ADMIN SETTINGS ---
+        db.ref('settings/payment').on('value', (snap) => {
+            if(snap.exists()) {
+                document.getElementById('pay-method-display').innerText = snap.val().method;
+                document.getElementById('pay-number-display').innerText = snap.val().number;
+            } else {
+                document.getElementById('pay-number-display').innerText = "Contact Admin";
+            }
+        });
+
+        // --- UI UPDATES ---
+        function updateUI() {
+            document.querySelectorAll('.global-balance').forEach(el => el.innerText = userData.balance || 0);
+            document.getElementById('header-id').innerText = myID;
+            document.getElementById('profile-id').innerText = myID;
+            document.getElementById('header-name').innerText = userData.name || "Guest";
+            document.getElementById('profile-name').innerText = userData.name || "Guest";
+            
+            // Invest UI Check
+            if(userData.planActive) {
+                document.getElementById('invest-buy-btn').style.display = 'none';
+                document.getElementById('invest-active-ui').style.display = 'block';
+            } else {
+                document.getElementById('invest-buy-btn').style.display = 'block';
+                document.getElementById('invest-active-ui').style.display = 'none';
+            }
+        }
+
+        // --- FUNCTIONS ---
+
+        // Deposit Request
+        function submitDeposit() {
+            const amount = document.getElementById('dep-amount').value;
+            const trx = document.getElementById('dep-trx').value;
+            if(!amount || !trx) { alert("Please fill all details!"); return; }
+
+            db.ref('deposit_requests').push({
+                userId: myID,
+                amount: parseInt(amount),
+                trxId: trx,
+                date: new Date().toLocaleDateString(),
+                status: 'pending'
+            });
+            alert("Deposit Request Sent to Admin! Wait for approval.");
+            document.getElementById('dep-amount').value = '';
+            document.getElementById('dep-trx').value = '';
+        }
+
+        // Buy Plan
+        function buyPlan() {
+            if((userData.balance || 0) >= 1000) {
+                if(confirm("Invest 1000 Coins?")) {
+                    db.ref('users/' + myID).update({
+                        balance: userData.balance - 1000,
+                        planActive: true
+                    });
+                    alert("Plan Activated!");
+                }
+            } else alert("Need 1000 Coins!");
+        }
+
+        // Claim Profit
+        function claimProfit() {
+            const today = new Date().toDateString();
+            if(userData.lastClaim === today) { alert("Already claimed today!"); return; }
+            
+            db.ref('users/' + myID).update({
+                balance: userData.balance + 15,
+                lastClaim: today
+            });
+            alert("Received 15 Coins!");
+        }
+
+        // Daily Bonus
+        function claimDaily() {
+            // Local check to prevent spam
+            const key = 'daily_' + new Date().toDateString();
+            if(localStorage.getItem(key)) { alert("Already claimed today!"); return; }
+            
+            db.ref('users/' + myID).update({
+                balance: (userData.balance || 0) + 10
+            });
+            localStorage.setItem(key, 'true');
+            alert("Daily Bonus Claimed!");
+        }
+
+        // Edit Profile
+        function saveProfile() {
+            const name = document.getElementById('edit-name-inp').value;
+            if(name) {
+                db.ref('users/' + myID).update({ name: name });
+                document.getElementById('edit-modal').style.display = 'none';
+            }
+        }
+
+        // Navigation
+        function openPage(id) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            document.getElementById('nav-' + id).classList.add('active');
+        }
+    </script>
+</body>
+</html>
